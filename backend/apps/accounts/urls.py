@@ -1,4 +1,11 @@
 from django.urls import path
 
-# Register / login / profile / address routes are added here in the next steps.
-urlpatterns = []
+from .views import LoginView, LogoutView, MeView, RefreshView, RegisterView
+
+urlpatterns = [
+    path("register/", RegisterView.as_view(), name="auth-register"),
+    path("login/", LoginView.as_view(), name="auth-login"),
+    path("token/refresh/", RefreshView.as_view(), name="auth-refresh"),
+    path("logout/", LogoutView.as_view(), name="auth-logout"),
+    path("me/", MeView.as_view(), name="auth-me"),
+]
