@@ -31,3 +31,16 @@ def issue_tokens(user, request, platform="web", device_name=""):
 
 def revoke_session(jti):
     return AuthSession.objects.filter(jti=jti, revoked_at__isnull=True).update(revoked_at=timezone.now())
+
+
+def revoke_all_sessions(user, except_jti=None):
+    """Revoke every live session of `user` (optionally keeping one). Returns how many were revoked."""
+    sessions = AuthSession.objects.filter(user=user, revoked_at__isnull=True)
+    if except_jti:
+        sessions = sessions.exclude(jti=except_jti)
+    return sessions.update(revoked_at=timezone.now())
+
+
+def has_password(user):
+    """True if the account can sign in with a password (phone/OTP-only accounts cannot)."""
+    return bool(user.password) and user.has_usable_password()

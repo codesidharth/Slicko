@@ -18,5 +18,9 @@ export default defineConfig([
     languageOptions: {
       globals: globals.browser,
     },
+    rules: {
+      // shadcn components and context files export helpers next to components; HMR still works.
+      'react-refresh/only-export-components': 'warn',
+    },
   },
 ])

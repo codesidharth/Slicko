@@ -76,7 +76,8 @@ class SellerModelTests(TestCase):
     def test_seller_needs_owner_unless_platform_owned(self):
         with self.assertRaises(IntegrityError), transaction.atomic():
             Seller.objects.create(business_name="B", display_name="B", slug="b")
-        Seller.objects.create(business_name="SLICKO", display_name="SLICKO", slug="slicko", is_platform_owned=True)
+        # the real "slicko" platform seller is seeded by migration 0002, so use another slug here
+        Seller.objects.create(business_name="Test Platform", display_name="Test Platform", slug="test-platform", is_platform_owned=True)
 
     def test_seller_member_composite_key(self):
         u = User.objects.create_user(email="s@example.com", password="Str0ng!pass", role="seller")

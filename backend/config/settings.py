@@ -77,6 +77,12 @@ REST_FRAMEWORK = {
         "register": "20/hour",
         "login": "10/minute",
         "refresh": "60/minute",
+        "deactivate": "5/hour",
+        "password_change": "10/hour",
+        "password_forgot": "5/hour",
+        "password_reset": "10/hour",
+        "otp_send": "10/hour",
+        "otp_verify": "30/hour",
     },
     "DEFAULT_PERMISSION_CLASSES": [
         "rest_framework.permissions.IsAuthenticated",
@@ -122,8 +128,21 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/6.1/howto/static-files/
 STATIC_URL = 'static/'
 
+# Uploaded files (avatars). Served by Django only when DEBUG is on (see config/urls.py);
+# in production serve MEDIA_ROOT from the web server or object storage.
+MEDIA_URL = "/media/"
+MEDIA_ROOT = BASE_DIR / "media"
+
 
 # Email
 # https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration
-# Emails (password reset, OTP) print to the terminal in development.
-EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
+# Emails (password reset) print to the terminal in development, as plain text so links can be copied.
+# Production: set EMAIL_BACKEND in .env to a real backend (e.g. django.core.mail.backends.smtp.EmailBackend).
+EMAIL_BACKEND = env("EMAIL_BACKEND", default="apps.accounts.mail.ReadableConsoleEmailBackend")
+DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", default="SLICKO <no-reply@slicko.local>")
+
+# Where the React app runs. Used to build links in emails (password reset).
+FRONTEND_URL = env("FRONTEND_URL", default="http://localhost:5173")
+
+# SMS (phone OTP). Dotted path of an SmsProvider subclass; the console provider prints codes in the terminal.
+SMS_PROVIDER = env("SMS_PROVIDER", default="apps.accounts.sms.ConsoleSmsProvider")
