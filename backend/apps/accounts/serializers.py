@@ -1,8 +1,10 @@
+
 from django.contrib.auth import get_user_model
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.utils import timezone
 from rest_framework import serializers
+from drf_spectacular.utils import extend_schema_field
 
 from .addresses import create_address, update_address
 from .models import Address
@@ -11,7 +13,6 @@ from .validators import E164, GSTIN, GST_STATE_CODES, POSTAL_CODE, normalize_pho
 from .avatars import ALLOWED_FORMATS, MAX_AVATAR_BYTES, avatar_public_url, remove_avatar, store_avatar
 
 User = get_user_model()
-
 
 
 class UserSerializer(serializers.ModelSerializer):
@@ -25,6 +26,7 @@ class UserSerializer(serializers.ModelSerializer):
         # Pass context={"request": request} to get an absolute URL.
         return avatar_public_url(obj.avatar_url, self.context.get("request"))
 
+    @extend_schema_field(serializers.BooleanField())
     def get_has_password(self, obj):
         return has_password(obj)  # False for phone/OTP-only accounts
 

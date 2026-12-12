@@ -1,17 +1,26 @@
 
-import { Link } from '@/lib/router'
-import { usePathname, useRouter } from '@/lib/router'
+import { Link, usePathname, useRouter, useSearchParams } from '@/lib/router'
 import { useEffect, useState } from 'react'
 import { Heart, Menu, Search, ShoppingBag } from 'lucide-react'
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet'
-import { categoryFixtures } from '@/lib/fixtures'
+import { useCategories } from '@/lib/use-categories'
 import { cn } from '@/lib/utils'
 import { AccountMenu } from './account-menu'
 import { Logo } from './logo'
 
 function SearchForm({ className, onSubmitted }: { className?: string; onSubmitted?: () => void }) {
   const router = useRouter()
-  const [query, setQuery] = useState('')
+  const pathname = usePathname()
+  const searchParams = useSearchParams()
+
+  // Keep the box in sync with the URL on /search (refresh, back/forward, links).
+  const urlQuery = pathname === '/search' ? (searchParams.get('q') ?? '') : ''
+  const [query, setQuery] = useState(urlQuery)
+  const [syncedQuery, setSyncedQuery] = useState(urlQuery)
+  if (syncedQuery !== urlQuery) {
+    setSyncedQuery(urlQuery)
+    setQuery(urlQuery)
+  }
 
   return (
     <form
@@ -19,7 +28,7 @@ function SearchForm({ className, onSubmitted }: { className?: string; onSubmitte
       className={cn('relative', className)}
       onSubmit={(event) => {
         event.preventDefault()
-        const q = query.trim()
+        const q = query.trim().slice(0, 120)
         if (!q) return
         router.push(`/search?q=${encodeURIComponent(q)}`)
         onSubmitted?.()
@@ -45,6 +54,7 @@ export function StoreHeader() {
   const pathname = usePathname()
   const [scrolled, setScrolled] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
+  const { categories } = useCategories()
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8)
@@ -87,7 +97,7 @@ export function StoreHeader() {
               <nav aria-label="Categories">
                 <p className="mb-2 font-mono text-xs tracking-widest text-muted-foreground uppercase">Shop</p>
                 <ul className="flex flex-col">
-                  {categoryFixtures.map((category) => (
+                  {categories.map((category) => (
                     <li key={category.slug}>
                       <Link
                         href={`/category/${category.slug}`}
@@ -95,7 +105,7 @@ export function StoreHeader() {
                         className="flex items-center justify-between border-b border-border py-3.5 text-lg font-medium tracking-tight text-foreground"
                       >
                         {category.name}
-                        <span className="text-sm font-normal text-muted-foreground">{category.blurb.split(',')[0]}</span>
+                        <span className="text-sm font-normal text-muted-foreground">{category.product_count}</span>
                       </Link>
                     </li>
                   ))}
@@ -136,9 +146,9 @@ export function StoreHeader() {
       </div>
 
       <nav aria-label="Categories" className="mx-auto hidden h-11 max-w-7xl items-center gap-7 px-8 lg:flex">
-        {categoryFixtures.map((category) => {
+        {categories.map((category) => {
           const href = `/category/${category.slug}`
-          const active = pathname === href
+          const active = pathname === href || pathname.startsWith(`${href}/`)
           return (
             <Link
               key={category.slug}
