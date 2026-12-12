@@ -1,0 +1,1122 @@
+openapi: 3.0.3
+info:
+  title: Slicko API
+  version: 1.0.0
+  description: API documentation for the Slicko e-commerce platform. Includes authentication,
+    product catalog, categories, and other platform services.
+paths:
+  /api/v1/admin/categories/:
+    get:
+      operationId: v1_admin_categories_retrieve
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          description: No response body
+    post:
+      operationId: v1_admin_categories_create
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/v1/admin/categories/{id}/:
+    patch:
+      operationId: v1_admin_categories_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          description: No response body
+    delete:
+      operationId: v1_admin_categories_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/auth/addresses/:
+    get:
+      operationId: v1_auth_addresses_list
+      summary: List saved addresses
+      tags:
+      - Addresses
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Address'
+          description: ''
+    post:
+      operationId: v1_auth_addresses_create
+      summary: Add a new address
+      tags:
+      - Addresses
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Address'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Address'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Address'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Address'
+          description: ''
+  /api/v1/auth/addresses/{public_id}/:
+    get:
+      operationId: v1_auth_addresses_retrieve
+      summary: Get address details
+      parameters:
+      - in: path
+        name: public_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - Addresses
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Address'
+          description: ''
+    patch:
+      operationId: v1_auth_addresses_partial_update
+      summary: Update saved address
+      parameters:
+      - in: path
+        name: public_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - Addresses
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedAddress'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedAddress'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedAddress'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Address'
+          description: ''
+    delete:
+      operationId: v1_auth_addresses_destroy
+      description: Soft-deletes the selected address.
+      summary: Delete saved address
+      parameters:
+      - in: path
+        name: public_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - Addresses
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/auth/addresses/{public_id}/set-default-billing/:
+    post:
+      operationId: v1_auth_addresses_set_default_billing_create
+      description: Sets the selected address as the default shipping or billing address,
+        depending on the endpoint.
+      summary: Set default address
+      parameters:
+      - in: path
+        name: public_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - Addresses
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Address'
+          description: ''
+  /api/v1/auth/addresses/{public_id}/set-default-shipping/:
+    post:
+      operationId: v1_auth_addresses_set_default_shipping_create
+      description: Sets the selected address as the default shipping or billing address,
+        depending on the endpoint.
+      summary: Set default address
+      parameters:
+      - in: path
+        name: public_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - Addresses
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Address'
+          description: ''
+  /api/v1/auth/login/:
+    post:
+      operationId: auth_login
+      description: Authenticates the user and returns the user profile and JWT tokens.
+      summary: Login with email and password
+      tags:
+      - Authentication
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Login'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Login'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Login'
+        required: true
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthenticationResponse'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/auth/logout/:
+    post:
+      operationId: auth_logout
+      description: Revokes the session associated with the supplied refresh token.
+        Safe to call more than once.
+      summary: Logout
+      tags:
+      - Authentication
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Refresh'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Refresh'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Refresh'
+        required: true
+      security:
+      - {}
+      responses:
+        '204':
+          description: No response body
+  /api/v1/auth/me/:
+    get:
+      operationId: account_me_retrieve
+      description: GET the signed-in user; PATCH to edit the profile.
+      summary: Get current user profile
+      tags:
+      - Account
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+          description: ''
+    patch:
+      operationId: account_me_update
+      description: Updates profile fields. Supports JSON and multipart form data for
+        avatar uploads.
+      summary: Update current user profile
+      tags:
+      - Account
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedProfileUpdate'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedProfileUpdate'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedProfileUpdate'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+          description: ''
+  /api/v1/auth/me/deactivate/:
+    post:
+      operationId: account_deactivate
+      description: Soft-deletes the current account and revokes all active sessions.
+        Password-less accounts do not need a password.
+      summary: Deactivate account
+      tags:
+      - Account
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Deactivate'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Deactivate'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Deactivate'
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/auth/otp/send/:
+    post:
+      operationId: otp_send
+      description: Requests a one-time password for signup or login. Rate-limited
+        requests return HTTP 429.
+      summary: Send OTP
+      tags:
+      - Authentication
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OtpSend'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/OtpSend'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/OtpSend'
+        required: true
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OtpRateLimitResponse'
+          description: ''
+  /api/v1/auth/otp/verify/:
+    post:
+      operationId: otp_verify
+      description: Verifies the OTP and returns the user profile and JWT tokens. Signup
+        verification returns HTTP 201; login verification returns HTTP 200.
+      summary: Verify OTP
+      tags:
+      - Authentication
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OtpVerify'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/OtpVerify'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/OtpVerify'
+        required: true
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthenticationResponse'
+          description: ''
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthenticationResponse'
+          description: ''
+  /api/v1/auth/password/change/:
+    post:
+      operationId: password_change
+      description: Requires the current password and the current session's refresh
+        token. Other sessions are revoked.
+      summary: Change password
+      tags:
+      - Account
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ChangePassword'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ChangePassword'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ChangePassword'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageResponse'
+          description: ''
+  /api/v1/auth/password/forgot/:
+    post:
+      operationId: password_forgot
+      description: Requests a password reset email. The response is designed not to
+        reveal whether the email address exists.
+      summary: Request password reset
+      tags:
+      - Account
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ForgotPassword'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ForgotPassword'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ForgotPassword'
+        required: true
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/auth/password/reset/:
+    post:
+      operationId: password_reset
+      description: Resets the password using a valid password-reset token.
+      summary: Reset password
+      tags:
+      - Account
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ResetPassword'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ResetPassword'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ResetPassword'
+        required: true
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageResponse'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/auth/register/:
+    post:
+      operationId: auth_register
+      description: Creates a customer account and returns the user profile and JWT
+        tokens.
+      summary: Register a new account
+      tags:
+      - Authentication
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Register'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Register'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Register'
+        required: true
+      security:
+      - {}
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthenticationResponse'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/auth/token/refresh/:
+    post:
+      operationId: auth_refresh
+      description: Exchanges a valid refresh token for a new access and refresh token
+        pair. The old refresh token is revoked.
+      summary: Refresh JWT tokens
+      tags:
+      - Authentication
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Refresh'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Refresh'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Refresh'
+        required: true
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokenPairResponse'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/categories/:
+    get:
+      operationId: v1_categories_retrieve
+      tags:
+      - v1
+      security:
+      - {}
+      responses:
+        '200':
+          description: No response body
+  /api/v1/categories/{slug}/:
+    get:
+      operationId: v1_categories_retrieve_2
+      parameters:
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - v1
+      security:
+      - {}
+      responses:
+        '200':
+          description: No response body
+  /api/v1/products/:
+    get:
+      operationId: v1_products_retrieve
+      tags:
+      - v1
+      security:
+      - {}
+      responses:
+        '200':
+          description: No response body
+  /api/v1/products/{slug}/:
+    get:
+      operationId: v1_products_retrieve_2
+      parameters:
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - v1
+      security:
+      - {}
+      responses:
+        '200':
+          description: No response body
+components:
+  schemas:
+    Address:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        label:
+          type: string
+          nullable: true
+          maxLength: 50
+        full_name:
+          type: string
+          maxLength: 150
+        phone:
+          type: string
+          maxLength: 30
+        line1:
+          type: string
+          maxLength: 255
+        line2:
+          type: string
+          nullable: true
+          maxLength: 255
+        landmark:
+          type: string
+          nullable: true
+          maxLength: 255
+        city:
+          type: string
+          maxLength: 100
+        state:
+          type: string
+          maxLength: 100
+        state_code:
+          type: string
+          maxLength: 2
+        postal_code:
+          type: string
+          maxLength: 10
+        country_code:
+          allOf:
+          - $ref: '#/components/schemas/CountryCodeEnum'
+          default: IN
+        address_type:
+          allOf:
+          - $ref: '#/components/schemas/AddressTypeEnum'
+          default: both
+        delivery_instructions:
+          type: string
+          nullable: true
+          maxLength: 500
+        gstin:
+          type: string
+          nullable: true
+          maxLength: 15
+        is_default_shipping:
+          type: boolean
+          readOnly: true
+        is_default_billing:
+          type: boolean
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - city
+      - created_at
+      - full_name
+      - id
+      - is_default_billing
+      - is_default_shipping
+      - line1
+      - phone
+      - postal_code
+      - state
+      - state_code
+      - updated_at
+    AddressTypeEnum:
+      enum:
+      - shipping
+      - billing
+      - both
+      type: string
+      description: |-
+        * `shipping` - Shipping
+        * `billing` - Billing
+        * `both` - Both
+    AuthenticationResponse:
+      type: object
+      properties:
+        user:
+          $ref: '#/components/schemas/User'
+        access:
+          type: string
+        refresh:
+          type: string
+      required:
+      - access
+      - refresh
+      - user
+    ChangePassword:
+      type: object
+      properties:
+        old_password:
+          type: string
+          writeOnly: true
+        new_password:
+          type: string
+          writeOnly: true
+          maxLength: 128
+        refresh:
+          type: string
+          writeOnly: true
+      required:
+      - new_password
+      - old_password
+      - refresh
+    CountryCodeEnum:
+      enum:
+      - IN
+      type: string
+      description: '* `IN` - IN'
+    Deactivate:
+      type: object
+      properties:
+        password:
+          type: string
+          writeOnly: true
+    ForgotPassword:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+          maxLength: 254
+      required:
+      - email
+    GenderEnum:
+      enum:
+      - male
+      - female
+      - other
+      - undisclosed
+      type: string
+      description: |-
+        * `male` - Male
+        * `female` - Female
+        * `other` - Other
+        * `undisclosed` - Undisclosed
+    Login:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          writeOnly: true
+        platform:
+          allOf:
+          - $ref: '#/components/schemas/PlatformEnum'
+          default: web
+        device_name:
+          type: string
+          default: ''
+          maxLength: 150
+      required:
+      - email
+      - password
+    MessageResponse:
+      type: object
+      properties:
+        detail:
+          type: string
+      required:
+      - detail
+    NullEnum:
+      enum:
+      - null
+    OtpRateLimitResponse:
+      type: object
+      properties:
+        detail:
+          type: string
+        retry_after:
+          type: integer
+      required:
+      - detail
+      - retry_after
+    OtpSend:
+      type: object
+      properties:
+        phone:
+          type: string
+          maxLength: 30
+        purpose:
+          $ref: '#/components/schemas/PurposeEnum'
+      required:
+      - phone
+      - purpose
+    OtpVerify:
+      type: object
+      properties:
+        phone:
+          type: string
+          maxLength: 30
+        purpose:
+          $ref: '#/components/schemas/PurposeEnum'
+        code:
+          type: string
+          pattern: ^\d{6}$
+        platform:
+          allOf:
+          - $ref: '#/components/schemas/PlatformEnum'
+          default: web
+        device_name:
+          type: string
+          default: ''
+          maxLength: 150
+      required:
+      - code
+      - phone
+      - purpose
+    PatchedAddress:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        label:
+          type: string
+          nullable: true
+          maxLength: 50
+        full_name:
+          type: string
+          maxLength: 150
+        phone:
+          type: string
+          maxLength: 30
+        line1:
+          type: string
+          maxLength: 255
+        line2:
+          type: string
+          nullable: true
+          maxLength: 255
+        landmark:
+          type: string
+          nullable: true
+          maxLength: 255
+        city:
+          type: string
+          maxLength: 100
+        state:
+          type: string
+          maxLength: 100
+        state_code:
+          type: string
+          maxLength: 2
+        postal_code:
+          type: string
+          maxLength: 10
+        country_code:
+          allOf:
+          - $ref: '#/components/schemas/CountryCodeEnum'
+          default: IN
+        address_type:
+          allOf:
+          - $ref: '#/components/schemas/AddressTypeEnum'
+          default: both
+        delivery_instructions:
+          type: string
+          nullable: true
+          maxLength: 500
+        gstin:
+          type: string
+          nullable: true
+          maxLength: 15
+        is_default_shipping:
+          type: boolean
+          readOnly: true
+        is_default_billing:
+          type: boolean
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+    PatchedProfileUpdate:
+      type: object
+      properties:
+        first_name:
+          type: string
+          maxLength: 100
+        last_name:
+          type: string
+          maxLength: 100
+        date_of_birth:
+          type: string
+          format: date
+          nullable: true
+        gender:
+          nullable: true
+          oneOf:
+          - $ref: '#/components/schemas/GenderEnum'
+          - $ref: '#/components/schemas/NullEnum'
+        avatar:
+          type: string
+          format: uri
+          nullable: true
+    PlatformEnum:
+      enum:
+      - web
+      - android
+      - ios
+      type: string
+      description: |-
+        * `web` - web
+        * `android` - android
+        * `ios` - ios
+    PurposeEnum:
+      enum:
+      - signup
+      - login
+      type: string
+      description: |-
+        * `signup` - signup
+        * `login` - login
+    Refresh:
+      type: object
+      properties:
+        refresh:
+          type: string
+      required:
+      - refresh
+    Register:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+          maxLength: 254
+        password:
+          type: string
+          writeOnly: true
+          maxLength: 128
+        first_name:
+          type: string
+          default: ''
+          maxLength: 100
+        last_name:
+          type: string
+          default: ''
+          maxLength: 100
+        phone:
+          type: string
+          nullable: true
+          maxLength: 15
+      required:
+      - email
+      - password
+    ResetPassword:
+      type: object
+      properties:
+        token:
+          type: string
+          maxLength: 256
+        new_password:
+          type: string
+          writeOnly: true
+          maxLength: 128
+      required:
+      - new_password
+      - token
+    RoleEnum:
+      enum:
+      - customer
+      - seller
+      - staff
+      - admin
+      type: string
+      description: |-
+        * `customer` - Customer
+        * `seller` - Seller
+        * `staff` - Staff
+        * `admin` - Admin
+    TokenPairResponse:
+      type: object
+      properties:
+        access:
+          type: string
+        refresh:
+          type: string
+      required:
+      - access
+      - refresh
+    User:
+      type: object
+      description: What the frontend is allowed to see about a user (never the password).
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        email:
+          type: string
+          format: email
+          readOnly: true
+          nullable: true
+        phone:
+          type: string
+          readOnly: true
+          nullable: true
+        first_name:
+          type: string
+          readOnly: true
+        last_name:
+          type: string
+          readOnly: true
+        avatar_url:
+          type: string
+          readOnly: true
+        date_of_birth:
+          type: string
+          format: date
+          readOnly: true
+          nullable: true
+        gender:
+          readOnly: true
+          nullable: true
+          oneOf:
+          - $ref: '#/components/schemas/GenderEnum'
+          - $ref: '#/components/schemas/NullEnum'
+        role:
+          allOf:
+          - $ref: '#/components/schemas/RoleEnum'
+          readOnly: true
+        email_verified_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        phone_verified_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        has_password:
+          type: boolean
+          readOnly: true
+      required:
+      - avatar_url
+      - created_at
+      - date_of_birth
+      - email
+      - email_verified_at
+      - first_name
+      - gender
+      - has_password
+      - id
+      - last_name
+      - phone
+      - phone_verified_at
+      - role
+  securitySchemes:
+    jwtAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT

@@ -1,3 +1,4 @@
+
 import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import { ScrollToTop } from '@/components/layout/scroll-to-top'
 import { Toaster } from '@/components/ui/sonner'
@@ -21,6 +22,7 @@ import HelpPage from '@/pages/store/help-page'
 import HomePage from '@/pages/store/home-page'
 import PrivacyPage from '@/pages/store/privacy-page'
 import ProductsPage from '@/pages/store/products-page'
+import ProductDetailPage from '@/pages/store/product-detail-page'
 import SearchPage from '@/pages/store/search-page'
 import TermsPage from '@/pages/store/terms-page'
 
@@ -30,8 +32,9 @@ export default function App() {
       <AuthProvider>
         <ScrollToTop />
         <Toaster position="top-center" closeButton />
+
         <Routes>
-          {/* Auth screens (no store header/footer) */}
+          {/* Auth screens */}
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />
           <Route path="/forgot-password" element={<ForgotPasswordPage />} />
@@ -40,7 +43,16 @@ export default function App() {
           {/* Storefront */}
           <Route element={<StoreLayout />}>
             <Route index element={<HomePage />} />
+
+            {/* Product catalogue */}
             <Route path="products" element={<ProductsPage />} />
+
+            {/* Individual product details */}
+            <Route
+              path="products/:slug"
+              element={<ProductDetailPage />}
+            />
+
             <Route path="category/:slug" element={<CategoryPage />} />
             <Route path="search" element={<SearchPage />} />
             <Route path="cart" element={<CartPage />} />

@@ -1,3 +1,4 @@
+
 import environ
 from datetime import timedelta
 from pathlib import Path
@@ -26,12 +27,15 @@ INSTALLED_APPS = [
 
     "rest_framework",
     "corsheaders",
+    "django.contrib.postgres",
+    "drf_spectacular",
 
-    # Project apps (one per module)
+    # Project apps
     "apps.accounts",
+    "apps.catalog",
 ]
 
-# Custom user model (Module 1). Must be set before the first migration.
+# Custom user model
 AUTH_USER_MODEL = "accounts.User"
 
 MIDDLEWARE = [
@@ -72,7 +76,10 @@ REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": [
         "rest_framework_simplejwt.authentication.JWTAuthentication",
     ],
-    "DEFAULT_THROTTLE_CLASSES": ["rest_framework.throttling.ScopedRateThrottle"],
+    "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
+    "DEFAULT_THROTTLE_CLASSES": [
+        "rest_framework.throttling.ScopedRateThrottle"
+    ],
     "DEFAULT_THROTTLE_RATES": {
         "register": "20/hour",
         "login": "10/minute",
@@ -83,10 +90,26 @@ REST_FRAMEWORK = {
         "password_reset": "10/hour",
         "otp_send": "10/hour",
         "otp_verify": "30/hour",
+        "catalog_read": "120/minute",
+        "catalog_search": "60/minute",
+        "suggestions": "120/minute",
+        "admin_catalog": "120/minute",
     },
     "DEFAULT_PERMISSION_CLASSES": [
         "rest_framework.permissions.IsAuthenticated",
     ],
+}
+
+# Swagger / OpenAPI documentation configuration
+SPECTACULAR_SETTINGS = {
+    "TITLE": "Slicko API",
+    "DESCRIPTION": (
+        "API documentation for the Slicko e-commerce platform. "
+        "Includes authentication, product catalog, categories, "
+        "and other platform services."
+    ),
+    "VERSION": "1.0.0",
+    "SERVE_INCLUDE_SCHEMA": False,
 }
 
 SIMPLE_JWT = {
@@ -94,8 +117,11 @@ SIMPLE_JWT = {
     "REFRESH_TOKEN_LIFETIME": timedelta(days=7),
 }
 
-# React dev server (Vite). Add the deployed frontend URL here later.
-CORS_ALLOWED_ORIGINS = env.list("CORS_ALLOWED_ORIGINS", default=["http://localhost:5173", "http://127.0.0.1:5173"])
+# React dev server (Vite)
+CORS_ALLOWED_ORIGINS = env.list(
+    "CORS_ALLOWED_ORIGINS",
+    default=["http://localhost:5173", "http://127.0.0.1:5173"]
+)
 
 AUTH_PASSWORD_VALIDATORS = [
     {
@@ -112,37 +138,34 @@ AUTH_PASSWORD_VALIDATORS = [
     },
 ]
 
-
 # Internationalization
-# https://docs.djangoproject.com/en/6.1/topics/i18n/
 LANGUAGE_CODE = 'en-us'
-
 TIME_ZONE = 'UTC'
-
 USE_I18N = True
-
 USE_TZ = True
 
-
-# Static files (CSS, JavaScript, Images)
-# https://docs.djangoproject.com/en/6.1/howto/static-files/
+# Static files
 STATIC_URL = 'static/'
 
-# Uploaded files (avatars). Served by Django only when DEBUG is on (see config/urls.py);
-# in production serve MEDIA_ROOT from the web server or object storage.
+# Uploaded files
 MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"
 
-
 # Email
-# https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration
-# Emails (password reset) print to the terminal in development, as plain text so links can be copied.
-# Production: set EMAIL_BACKEND in .env to a real backend (e.g. django.core.mail.backends.smtp.EmailBackend).
-EMAIL_BACKEND = env("EMAIL_BACKEND", default="apps.accounts.mail.ReadableConsoleEmailBackend")
-DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", default="SLICKO <no-reply@slicko.local>")
+EMAIL_BACKEND = env(
+    "EMAIL_BACKEND",
+    default="apps.accounts.mail.ReadableConsoleEmailBackend"
+)
+DEFAULT_FROM_EMAIL = env(
+    "DEFAULT_FROM_EMAIL",
+    default="SLICKO <no-reply@slicko.local>"
+)
 
-# Where the React app runs. Used to build links in emails (password reset).
+# Frontend URL
 FRONTEND_URL = env("FRONTEND_URL", default="http://localhost:5173")
 
-# SMS (phone OTP). Dotted path of an SmsProvider subclass; the console provider prints codes in the terminal.
-SMS_PROVIDER = env("SMS_PROVIDER", default="apps.accounts.sms.ConsoleSmsProvider")
+# SMS
+SMS_PROVIDER = env(
+    "SMS_PROVIDER",
+    default="apps.accounts.sms.ConsoleSmsProvider"
+)
